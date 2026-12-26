@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1320">
+<title>مايك الماب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1320; --panel:#151c2e; --panel2:#1b2439; --line:#263150;
+    --text:#e9eef8; --mute:#8b98b5; --amber:#ffb547; --teal:#3ddbb0; --bad:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:var(--ink); color:var(--text);
+    font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    padding:max(18px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
+    display:flex; justify-content:center;
+  }
+  main{width:100%; max-width:540px; padding-top:4vh}
+  h1{font-size:1.3rem; margin:0; font-weight:700}
+  h2{font-size:.95rem; margin:26px 0 10px; font-weight:700; color:var(--mute)}
+  p{margin:.4rem 0; line-height:1.75; color:var(--mute)}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px}
+  .hidden{display:none!important}
+  .err{color:var(--bad)}
+  .who{margin:14px 0; padding:12px 14px; border:1px dashed var(--line); border-radius:10px}
+  button{font:inherit; cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff; outline-offset:2px}
+  .big{width:100%; margin-top:12px; padding:14px; border:0; border-radius:12px; font-weight:700; font-size:1rem; background:var(--amber); color:#2a1c00}
+  .big:disabled{opacity:.5; cursor:default}
+
+  /* ---- لوحة التحكم ---- */
+  .top{display:flex; align-items:center; justify-content:space-between; gap:12px}
+  .chip{display:inline-block; margin-top:6px; padding:3px 12px; border-radius:99px; font-weight:700; font-size:.9rem}
+  .chip.on{background:rgba(61,219,176,.15); color:var(--teal)}
+  .chip.off{background:rgba(255,107,107,.14); color:var(--bad)}
+  .counts{display:flex; gap:10px}
+  .counts div{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:8px 14px; text-align:center; min-width:76px}
+  .counts b{display:block; font-size:1.5rem; line-height:1.1}
+  .counts small{color:var(--mute); font-size:.78rem}
+
+  .level{height:14px; margin:18px 0 4px; border-radius:8px; background:#0a0f1b; border:1px solid var(--line); overflow:hidden; direction:ltr}
+  .level i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--teal),var(--amber) 70%,var(--bad)); transition:width .08s linear}
+  .level.off i{background:#33415e}
+
+  .pads{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+  @media (max-width:340px){.pads{grid-template-columns:repeat(2,1fr)}}
+  .pad{
+    aspect-ratio:1; border-radius:14px; border:1px solid var(--line); background:var(--panel);
+    color:var(--text); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    font-size:.82rem; padding:4px; transition:transform .08s, border-color .12s, background .12s, box-shadow .12s;
+  }
+  .pad .ic{font-size:1.7rem; line-height:1}
+  .pad:active{transform:scale(.95)}
+  .pad.sel{border-color:var(--amber); background:#2a2216; box-shadow:0 0 0 1px var(--amber), 0 0 22px rgba(255,181,71,.25)}
+  .ghost{width:100%; margin-top:12px; padding:11px; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--text); font-size:.92rem}
+  .ghost.on{border-color:var(--teal); color:var(--teal)}
+
+  .row{display:flex; align-items:center; gap:12px; margin:10px 0}
+  .row > span{width:78px; font-size:.92rem}
+  .row output{width:48px; text-align:left; direction:ltr; color:var(--mute); font-size:.85rem}
+  input[type=range]{flex:1; direction:ltr; accent-color:var(--amber); height:28px}
+  select{flex:1; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; min-width:0}
+
+  ul{list-style:none; margin:0; padding:0}
+  li.peer{display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line)}
+  li.peer .dot{width:10px; height:10px; border-radius:50%; background:#33415e; flex:none}
+  li.peer .dot.talk{background:var(--teal); box-shadow:0 0 10px var(--teal)}
+  li.peer .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  li.peer .tag{font-size:.74rem; color:var(--amber)}
+  li.peer.far .nm{color:var(--mute)}
+  li.peer input[type=range]{flex:none; width:84px}
+  li.peer .mu{width:36px; height:32px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--text)}
+  li.peer .mu.on{background:rgba(255,107,107,.18); border-color:var(--bad)}
+  .small{font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+  <section id="s-none" class="card hidden">
+    <h1>مايك الماب</h1>
+    <p>افتح هذه الصفحة من الرابط اللي يطلع لك داخل اللعبة. اضغط زر المايك في الماب وانسخ الرابط.</p>
+  </section>
+
+  <section id="s-link" class="card hidden">
+    <h1>ربط حساب روبلوكس</h1>
+    <p>الرابط جاي من اللعبة، وهذا الحساب اللي طلبه:</p>
+    <div class="who" id="who">…</div>
+    <button class="big" id="btn-bind">ربط الحساب</button>
+    <p id="e-link" class="err"></p>
+  </section>
+
+  <section id="s-mic" class="card hidden">
+    <h1>تفعيل المايك</h1>
+    <p>تم ربط الحساب. المتصفح بيطلب إذن المايك، اضغط سماح.</p>
+    <button class="big" id="btn-mic">تفعيل المايك</button>
+    <p id="e-mic" class="err"></p>
+  </section>
+
+  <section id="s-live" class="hidden">
+    <div class="top">
+      <div>
+        <h1 id="me-name"></h1>
+        <span class="chip off" id="chip">مقفل</span>
+      </div>
+      <div class="counts">
+        <div><b id="st-near">0</b><small>من حولك</small></div>
+        <div><b id="st-hear">0</b><small>يسمعونك</small></div>
+      </div>
+    </div>
+    <div class="level off" id="level"><i id="level-i"></i></div>
+    <p class="small">افتح وأقفل المايك من الزر داخل اللعبة. اترك هذه الصفحة مفتوحة.</p>
+
+    <h2>صوتك</h2>
+    <div class="pads" id="pads"></div>
+    <button class="ghost" id="btn-monitor">اسمع صوتك (استخدم سماعة)</button>
+
+    <h2>مستوى الصوت</h2>
+    <label class="row"><span>مايكك</span><input type="range" id="rg-mic" min="0" max="200" value="100"><output id="o-mic">100%</output></label>
+    <label class="row"><span>صوت الناس</span><input type="range" id="rg-master" min="0" max="200" value="100"><output id="o-master">100%</output></label>
+
+    <h2>القريبين منك</h2>
+    <ul id="peers"></ul>
+    <p class="small" id="no-peers">ما فيه أحد قريب منك الحين.</p>
+
+    <div id="dev-wrap" class="hidden">
+      <h2>الجهاز</h2>
+      <label class="row"><span>المايك</span><select id="dev"></select></label>
+    </div>
+  </section>
+
+  <section id="s-err" class="card hidden">
+    <h1>انقطع الاتصال</h1>
+    <p id="e-fatal" class="err"></p>
+  </section>
+</main>
+
+<script src="voices.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const show = (id) => { document.querySelectorAll('main > section').forEach((s) => s.classList.add('hidden')); $(id).classList.remove('hidden'); };
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+  const V = window.MicVoices;
+  const token = new URLSearchParams(location.search).get('t');
+
+  let clientId = null;
+  try { clientId = localStorage.getItem('mb_cid'); } catch {}
+  if (!clientId) {
+    clientId = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now();
+    try { localStorage.setItem('mb_cid', clientId); } catch {}
+  }
+
+  const prefs = Object.assign({ voice: 'natural', mic: 1, master: 1, people: {} }, LS.get('mb_prefs2', {}));
+  const savePrefs = () => LS.set('mb_prefs2', prefs);
+  const person = (id) => (prefs.people[id] ||= { v: 1, m: 0 });
+
+  let ws, me, iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
+  let ctx, stream, micSrc, analyser, micGain, chain, limiter, gate, outDest, outTrack, monitorGain, remoteBus;
+  let active = false, monitorOn = false;
+  const peers = new Map();      // id -> {pc, gain, filter, pan, el, src, q}
+  const lastState = new Map();  // id -> آخر حالة من السيرفر
+  const lastTry = {};
+
+  /* ---------- الشاشات ---------- */
+  async function init() {
+    if (!token) return show('s-none');
+    try {
+      const r = await fetch('/api/link/' + encodeURIComponent(token));
+      if (!r.ok) throw 0;
+      const j = await r.json();
+      const w = $('who');
+      w.textContent = '';
+      const b = document.createElement('b'); b.textContent = j.displayName || j.name;
+      const s = document.createElement('span'); s.style.color = 'var(--mute)'; s.textContent = '  @' + j.name;
+      w.append(b, s);
+      show('s-link');
+    } catch {
+      fatal('الرابط غير صالح أو انتهى. اضغط زر المايك في اللعبة وخذ رابط جديد.');
+    }
+  }
+  function fatal(msg) { $('e-fatal').textContent = msg; show('s-err'); cleanup(); }
+
+  /* ---------- الاتصال ---------- */
+  $('btn-bind').onclick = async () => {
+    $('btn-bind').disabled = true; $('e-link').textContent = '';
+    try { const r = await fetch('/api/ice'); iceServers = (await r.json()).iceServers; } catch {}
+    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    ws.onopen = () => ws.send(JSON.stringify({ type: 'bind', token, clientId }));
+    ws.onmessage = (e) => onMsg(JSON.parse(e.data));
+    ws.onclose = () => { if (!$('s-err').classList.contains('hidden')) return; if (me) fatal('انقطع الاتصال بالسيرفر. حدّث الصفحة.'); };
+    ws.onerror = () => { $('e-link').textContent = 'تعذر الاتصال بالسيرفر.'; $('btn-bind').disabled = false; };
+  };
+  const wsend = (o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+
+  function onMsg(m) {
+    if (m.type === 'bound') { me = m; $('me-name').textContent = m.displayName || m.name; show('s-mic'); }
+    else if (m.type === 'error') { if (m.fatal) fatal(m.msg); }
+    else if (m.type === 'state') onState(m);
+    else if (m.type === 'signal') onSignal(m.from, m.data);
+  }
+
+  /* ---------- الصوت: المايك + تغيير الصوت ---------- */
+  $('btn-mic').onclick = async () => {
+    $('btn-mic').disabled = true; $('e-mic').textContent = '';
+    try {
+      await setupAudio();
+    } catch (e) {
+      $('e-mic').textContent = 'ما قدرنا نوصل للمايك. اسمح للموقع باستخدام المايك من إعدادات المتصفح ثم جرّب مرة ثانية.';
+      $('btn-mic').disabled = false; return;
+    }
+    buildUI();
+    startMeter();
+    try { navigator.wakeLock && navigator.wakeLock.request('screen'); } catch {}
+    wsend({ type: 'ready' });
+    show('s-live');
+  };
+  document.addEventListener('click', () => { if (ctx && ctx.state === 'suspended') ctx.resume(); });
+
+  async function openMic(deviceId) {
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: Object.assign({ echoCancellation: true, noiseSuppression: true, autoGainControl: true }, deviceId ? { deviceId: { exact: deviceId } } : {}),
+      video: false,
+    });
+    if (micSrc) { try { micSrc.disconnect(); } catch {} }
+    micSrc = ctx.createMediaStreamSource(stream);
+    micSrc.connect(analyser);
+    micSrc.connect(micGain);
+  }
+
+  async function setupAudio() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    await ctx.resume();
+    outDest = ctx.createMediaStreamDestination();
+    limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -8; limiter.knee.value = 0; limiter.ratio.value = 20;
+    limiter.attack.value = 0.003; limiter.release.value = 0.1;
+    gate = ctx.createGain(); gate.gain.value = 0;
+    monitorGain = ctx.createGain(); monitorGain.gain.value = 0;
+    micGain = ctx.createGain(); micGain.gain.value = prefs.mic;
+    analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+    remoteBus = ctx.createDynamicsCompressor();
+    remoteBus.threshold.value = -6; remoteBus.knee.value = 0; remoteBus.ratio.value = 20;
+    remoteBus.connect(ctx.destination);
+
+    limiter.connect(gate); gate.connect(outDest);
+    limiter.connect(monitorGain); monitorGain.connect(ctx.destination);
+
+    await openMic();
+    applyVoice(prefs.voice);
+    outTrack = outDest.stream.getAudioTracks()[0];
+  }
+
+  function applyVoice(id) {
+    const v = V.VOICES.find((x) => x.id === id) || V.VOICES[0];
+    if (chain) { try { micGain.disconnect(chain.input); } catch {} chain.dispose(); }
+    chain = V.buildChain(ctx, v.spec);
+    micGain.connect(chain.input);
+    chain.output.connect(limiter);
+  }
+
+  function startMeter() {
+    const buf = new Float32Array(analyser.fftSize);
+    setInterval(() => {
+      if (!active) { $('level-i').style.width = '0%'; return; }
+      analyser.getFloatTimeDomainData(buf);
+      let s = 0; for (const x of buf) s += x * x;
+      const rms = Math.sqrt(s / buf.length) || 1e-6;
+      const v = Math.max(0, Math.min(1, (20 * Math.log10(rms * prefs.mic) + 55) / 40));
+      $('level-i').style.width = (v * 100).toFixed(0) + '%';
+      wsend({ type: 'level', v: Math.round(v * 100) / 100 });
+    }, 100);
+  }
+
+  /* ---------- واجهة التحكم ---------- */
+  function buildUI() {
+    const pads = $('pads');
+    V.VOICES.forEach((v) => {
+      const b = document.createElement('button');
+      b.className = 'pad' + (v.id === prefs.voice ? ' sel' : '');
+      b.dataset.id = v.id;
+      const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = v.icon;
+      const nm = document.createElement('span'); nm.textContent = v.name;
+      b.append(ic, nm);
+      b.onclick = () => {
+        prefs.voice = v.id; savePrefs(); applyVoice(v.id);
+        pads.querySelectorAll('.pad').forEach((p) => p.classList.toggle('sel', p.dataset.id === v.id));
+      };
+      pads.appendChild(b);
+    });
+
+    $('btn-monitor').onclick = () => {
+      monitorOn = !monitorOn;
+      monitorGain.gain.setTargetAtTime(monitorOn ? 0.9 : 0, ctx.currentTime, 0.03);
+      $('btn-monitor').classList.toggle('on', monitorOn);
+      $('btn-monitor').textContent = monitorOn ? 'إيقاف سماع صوتك' : 'اسمع صوتك (استخدم سماعة)';
+    };
+
+    const bindRange = (id, out, get, set) => {
+      const el = $(id), o = $(out);
+      el.value = Math.round(get() * 100); o.textContent = el.value + '%';
+      el.oninput = () => { o.textContent = el.value + '%'; set(el.value / 100); savePrefs(); };
+    };
+    bindRange('rg-mic', 'o-mic', () => prefs.mic, (v) => { prefs.mic = v; micGain.gain.setTargetAtTime(v, ctx.currentTime, 0.02); });
+    bindRange('rg-master', 'o-master', () => prefs.master, (v) => { prefs.master = v; applyAll(); });
+
+    navigator.mediaDevices.enumerateDevices().then((list) => {
+      const ins = list.filter((d) => d.kind === 'audioinput');
+      if (ins.length < 2) return;
+      const sel = $('dev'); sel.textContent = '';
+      const cur = stream.getAudioTracks()[0].getSettings().deviceId;
+      ins.forEach((d, i) => {
+        const o = document.createElement('option');
+        o.value = d.deviceId; o.textContent = d.label || 'مايك ' + (i + 1);
+        if (d.deviceId === cur) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.onchange = async () => { try { await openMic(sel.value); } catch {} };
+      $('dev-wrap').classList.remove('hidden');
+    }).catch(() => {});
+  }
+
+  /* ---------- حالة اللعبة ---------- */
+  function onState(m) {
+    active = m.active;
+    gate.gain.setTargetAtTime(active ? 1 : 0, ctx.currentTime, 0.02);
+    $('chip').textContent = active ? 'مفتوح' : 'مقفل';
+    $('chip').className = 'chip ' + (active ? 'on' : 'off');
+    $('level').classList.toggle('off', !active);
+    $('st-near').textContent = m.nearby;
+    $('st-hear').textContent = m.listeners;
+
+    const ids = new Set(m.peers.map((p) => String(p.id)));
+    for (const id of [...peers.keys()]) if (!ids.has(id)) closePeer(id);
+    for (const id of [...lastState.keys()]) if (!ids.has(id)) lastState.delete(id);
+
+    for (const p of m.peers) {
+      const id = String(p.id);
+      lastState.set(id, p);
+      if (!peers.has(id) && isInitiator(id) && Date.now() - (lastTry[id] || 0) > 2000) {
+        lastTry[id] = Date.now();
+        offer(id, makePeer(id));
+      }
+      applyPeer(id);
+    }
+    renderPeers(m.peers);
+  }
+  const isInitiator = (id) => BigInt(me.userId) < BigInt(id);
+
+  function applyPeer(id) {
+    const pr = peers.get(id), p = lastState.get(id);
+    if (!pr || !p) return;
+    const pp = person(id), t = ctx.currentTime;
+    pr.gain.gain.setTargetAtTime(pp.m ? 0 : p.vol * prefs.master * pp.v, t, 0.12);
+    pr.filter.frequency.setTargetAtTime(p.muf ? 1000 : 20000, t, 0.2);
+    if (pr.pan) pr.pan.pan.setTargetAtTime(p.pan || 0, t, 0.12);
+  }
+  const applyAll = () => { for (const id of peers.keys()) applyPeer(id); };
+
+  const rows = new Map();
+  function makeRow(id) {
+    const li = document.createElement('li'); li.className = 'peer';
+    const dot = document.createElement('span'); dot.className = 'dot';
+    const nm = document.createElement('span'); nm.className = 'nm';
+    const tag = document.createElement('span'); tag.className = 'tag';
+    const rg = document.createElement('input'); rg.type = 'range'; rg.min = 0; rg.max = 200; rg.value = Math.round(person(id).v * 100);
+    const mu = document.createElement('button'); mu.className = 'mu' + (person(id).m ? ' on' : ''); mu.textContent = '🔇'; mu.title = 'كتم';
+    rg.oninput = () => { person(id).v = rg.value / 100; savePrefs(); applyPeer(id); };
+    mu.onclick = () => { const pp = person(id); pp.m = pp.m ? 0 : 1; mu.classList.toggle('on', !!pp.m); savePrefs(); applyPeer(id); };
+    li.append(dot, nm, tag, rg, mu);
+    return { li, dot, nm, tag };
+  }
+  function renderPeers(list) {
+    const ids = new Set();
+    for (const p of list) {
+      const id = String(p.id); ids.add(id);
+      let r = rows.get(id);
+      if (!r) { r = makeRow(id); rows.set(id, r); $('peers').appendChild(r.li); }
+      r.nm.textContent = p.name;
+      r.dot.classList.toggle('talk', p.lv > 0.08);
+      r.li.classList.toggle('far', p.vol === 0);
+      r.tag.textContent = p.muf ? 'خلف جدار' : '';
+    }
+    for (const [id, r] of rows) if (!ids.has(id)) { r.li.remove(); rows.delete(id); }
+    $('no-peers').classList.toggle('hidden', rows.size > 0);
+  }
+
+  /* ---------- WebRTC (mesh للقريبين فقط) ---------- */
+  function makePeer(id) {
+    const pc = new RTCPeerConnection({ iceServers });
+    const filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 20000;
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    const gain = ctx.createGain(); gain.gain.value = 0;
+    filter.connect(pan || gain); if (pan) pan.connect(gain);
+    gain.connect(remoteBus);
+    const el = new Audio(); el.muted = true; el.autoplay = true; // يضمن تدفق الصوت في Chrome
+    const pr = { pc, gain, filter, pan, el, q: Promise.resolve() };
+    pc.addTrack(outTrack, outDest.stream);
+    pc.onicecandidate = (e) => { if (e.candidate) wsend({ type: 'signal', to: id, data: { k: 'ice', c: e.candidate } }); };
+    pc.ontrack = (e) => {
+      const rs = e.streams[0] || new MediaStream([e.track]);
+      el.srcObject = rs; el.play().catch(() => {});
+      pr.src = ctx.createMediaStreamSource(rs); pr.src.connect(filter);
+    };
+    let t;
+    pc.onconnectionstatechange = () => {
+      clearTimeout(t);
+      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') closePeer(id);
+      else if (pc.connectionState === 'disconnected') t = setTimeout(() => closePeer(id), 6000);
+    };
+    peers.set(id, pr);
+    applyPeer(id);
+    return pr;
+  }
+  async function offer(id, pr) {
+    try {
+      const o = await pr.pc.createOffer();
+      await pr.pc.setLocalDescription(o);
+      wsend({ type: 'signal', to: id, data: { k: 'offer', sdp: pr.pc.localDescription } });
+    } catch { closePeer(id); }
+  }
+  function onSignal(from, d) {
+    const id = String(from);
+    if (!ctx || !outTrack) return;
+    if (d.k === 'offer') {
+      if (peers.has(id)) closePeer(id);
+      const pr = makePeer(id);
+      pr.q = pr.q.then(async () => {
+        await pr.pc.setRemoteDescription(d.sdp);
+        const a = await pr.pc.createAnswer();
+        await pr.pc.setLocalDescription(a);
+        wsend({ type: 'signal', to: id, data: { k: 'answer', sdp: pr.pc.localDescription } });
+      }).catch(() => closePeer(id));
+      return;
+    }
+    const pr = peers.get(id); if (!pr) return;
+    pr.q = pr.q.then(async () => {
+      if (d.k === 'answer') await pr.pc.setRemoteDescription(d.sdp);
+      else if (d.k === 'ice') await pr.pc.addIceCandidate(d.c);
+    }).catch(() => {});
+  }
+  function closePeer(id) {
+    const pr = peers.get(id); if (!pr) return;
+    peers.delete(id);
+    try { pr.src && pr.src.disconnect(); pr.filter.disconnect(); pr.pan && pr.pan.disconnect(); pr.gain.disconnect(); pr.pc.close(); pr.el.srcObject = null; } catch {}
+  }
+  function cleanup() {
+    for (const id of [...peers.keys()]) closePeer(id);
+    try { stream && stream.getTracks().forEach((t) => t.stop()); } catch {}
+    try { ws && ws.close(); } catch {}
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
